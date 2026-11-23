@@ -27,3 +27,10 @@ Data URLs are deceptively simple: everything before the first comma is the media
 Percent-decoding is performed by `urllib.parse.unquote_to_bytes`, which leaves unescaped characters as UTF-8 bytes. This means `data:,é` yields `b'\xc3\xa9'`, not `b'\xe9'`. If you need a different interpretation, decode the resulting bytes yourself.
 
 Malformed base64 raises `DataUrlError` (a subclass of `ValueError`). A missing `data:` scheme or a missing comma also raises `DataUrlError`.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
